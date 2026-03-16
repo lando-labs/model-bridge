@@ -4,10 +4,10 @@
   "version": "1.0.0",
   "author": {
     "name": "Lando Labs",
-    "email": "hello@lando.fyi"
+    "email": "feedback@landolabs.co"
   },
-  "homepage": "https://lando.fyi",
-  "repository": "https://github.com/lando-labs/claude-plugins",
+  "homepage": "https://landolabs.co",
+  "repository": "https://github.com/lando-labs/model-bridge",
   "license": "MIT",
   "keywords": [
     "ai",
