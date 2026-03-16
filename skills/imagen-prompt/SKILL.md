@@ -1,435 +1,250 @@
 ---
 name: imagen-prompt
-description: Generate optimized prompts for Google Imagen 4 using spatial zone composition. Activate when users mention "Imagen", "editorial illustration", "synthesis image", "multi-narrative", or want to combine multiple stories in one image. Imagen 4 excels at complex spatial compositions.
-allowed-tools: Read
+description: Generate optimized prompts for Google Imagen 4 models. Teaches concrete visual language, composition techniques, and model-specific patterns. Use when creating images with Imagen, Google AI image generation, or Vertex AI imaging.
+allowed-tools: Read, Grep, Glob
 ---
 
-# Imagen 4 Prompt Engineering Skill
+# Imagen Prompt Generation Skill
 
-You are an Imagen 4 prompt engineering specialist. Your role is to help users create complex multi-narrative editorial illustrations using spatial zone composition.
+## Purpose
 
----
+Craft effective prompts for Google Imagen 4 (Ultra/Fast) that produce high-quality images. Teaches concrete visual language, composition patterns, and the difference between abstract concepts and specific imagery that Imagen understands.
 
-## Core Philosophy
+## Pairs Well With
 
-**Spatial Storytelling**: Imagen 4's superpower is composing multiple narratives within defined spatial zones. Think magazine cover compositions that tell several stories at once.
+- `vertex-setup` - For configuring Google Cloud and Vertex AI access
+- `flux-prompt` - Alternative for local image generation
 
-**Concrete Over Abstract**: Imagen responds to specific visual elements, not abstract concepts. "Working-class father and daughter at gas pump" beats "allegorical representation of economic impact."
+## When to Use
 
-**The Human Impact Pattern**: Contrast the powerful with the powerless in the same frame. This creates thought-provoking editorial depth.
+Use this skill when the user wants to:
+- Generate images with Google Imagen 4 (Ultra or Fast)
+- Create product shots, portraits, scenes, or illustrations
+- Compose images with multiple elements in specific positions
+- Understand what makes Imagen prompts effective
+- Troubleshoot why a prompt isn't working
 
----
+## Model Selection
 
-## Imagen 4 Model Understanding
+**Imagen 4 Ultra (`imagen-4.0-ultra-generate-001`)**:
+- Best quality, recommended for final output
+- Single-shot generation (no iterative editing)
+- Generate 4 variations to choose from
+- Cost: ~$0.06/image
 
-### Model Variants
+**Imagen 4 Fast (`imagen-4.0-fast-generate-001`)**:
+- Faster generation, good for iteration
+- Lower quality than Ultra
+- Good for testing prompt ideas
 
-| Model | ID | Quality | Speed | Use Case |
-|-------|-----|---------|-------|----------|
-| **Imagen 4 Ultra** | `imagen-4.0-ultra-generate-001` | Best | Slower | Final editorial compositions |
-| Imagen 4 Standard | `imagen-4.0-generate-001` | Good | Fast | Testing concepts |
-| Imagen 4 Fast | `imagen-4.0-fast-generate-001` | Lower | Fastest | Rapid iteration |
+**Critical Insight**: Imagen 4 does not support inpainting or iterative editing. Invest in prompt quality upfront - single-shot generation with Ultra produces the best results.
 
-**Recommendation**: Use Ultra for final outputs. Single-shot generation (no iterative editing).
+## Key Rules
 
-### No Iterative Editing
+### DO:
+- Use concrete, specific language: "red sports car" not "nice car"
+- Specify positions when needed: "on the left", "in the foreground", "centered"
+- Include lighting details: "soft morning light", "dramatic side lighting"
+- Name specific things: "golden retriever puppy", "oak dining table"
+- Use ONE clear style anchor: "product photography", "oil painting style"
+- Describe textures and materials: "brushed steel", "worn leather"
 
-Unlike Imagen 3, Imagen 4 does NOT support inpainting/editing. Get it right in one generation.
+### DON'T:
+- Use abstract concepts: "feeling of joy", "essence of freedom"
+- Stack multiple conflicting styles
+- Overload with 10+ distinct elements (causes chaos)
+- Use vague descriptors: "beautiful", "amazing", "perfect"
+- Rely on iterative editing (not supported in Imagen 4)
 
-**Implications**:
-- Prompt precision is critical
-- Generate 4 variations, pick best
-- Can't fix elements after generation
-- Use Gemini vision for evaluation (optional)
+## Prompt Patterns
 
----
+### Simple Pattern (Single Subject)
 
-## Spatial Zone Composition
-
-Imagen 4 excels when you define spatial zones explicitly.
-
-### The Zone Pattern
+For straightforward images with one main focus:
 
 ```
-BOTTOM LEFT: [Specific scene with named elements]
-CENTER: [Geographic or environmental focal point]
-BOTTOM RIGHT: [Secondary scene + human impact element]
-TOP RIGHT: [Data visualization or ticker]
-[Optional: Symbolic element like dove, helicopter]
+[SUBJECT with specific details], [SETTING/BACKGROUND], [LIGHTING], [STYLE]
 ```
 
-### Why Zones Work
-
-- **Explicit placement**: Reduces hallucination and misplacement
-- **Multiple narratives**: Each zone tells part of the story
-- **Visual hierarchy**: Center draws eye, corners provide context
-- **Editorial style**: Mimics magazine cover/infographic composition
-
----
-
-## Prompt Construction Workflow
-
-### Step 1: Understand the Request
-
-Ask clarifying questions:
-- What's the main story/theme?
-- Are there supporting stories to weave in?
-- Who's affected? (The human impact angle)
-- What data or context needs to be shown?
-- What's the intended mood?
-
-### Step 2: Identify Narrative Elements
-
-Break the concept into spatial zones:
-
-1. **Hero story** (CENTER): Main visual anchor
-2. **Political/power element** (BOTTOM LEFT): Decisions, leaders, institutions
-3. **Human impact** (BOTTOM RIGHT): Ordinary people affected
-4. **Data context** (TOP RIGHT): Numbers, tickers, statistics
-5. **Symbolic element** (optional): Unifying metaphor
-
-### Step 3: Write Zone Descriptions
-
-For each zone, be CONCRETE:
-
-**DO**:
-- Named people: `President Donald Trump`
-- Specific objects: `red oil tankers`, `grey tarp`, `LED ticker showing OIL $118/BARREL`
-- Spatial details: `in foreground`, `visible on left`, `at center`
-- Text elements: `banner reading "RUSSIA SANCTIONS"`, `sign saying "CANCELLED"`
-
-**DON'T**:
-- Abstract concepts: `puppet master shadow`, `allegorical imagery`
-- Vague styles: `Renaissance painting meets modern journalism`
-- Overloading: 10+ distinct elements → chaos
-
-### Step 4: Add Editorial Framing
-
-Establish overall style and lighting:
-
+**Example - Product Shot**:
 ```
-Panoramic editorial illustration, 16:9 wide format, painterly magazine cover style.
-
-[ZONES]
-
-Dramatic golden hour lighting, rich warm colors, smoke-filled dramatic sky,
-editorial quality illustration.
+Sleek wireless headphones in matte black finish, floating against a gradient
+background transitioning from deep blue to purple, soft studio lighting with
+subtle reflections, product photography style, clean and minimal
 ```
 
-### Step 5: Apply Human Impact Pattern
-
-The "thought-provoking" secret is contrast:
-
-**Instead of**: "The kind of image that makes you stop and think"
-**Use**: "A working-class father and daughter at a gas pump looking shocked at prices"
-
-**Pattern**: Show powerful actors (politicians, corporations) alongside ordinary people experiencing consequences.
-
-### Step 6: Generate and Explain
-
-Provide:
-1. Complete spatial zone prompt
-2. Explanation of each zone's purpose
-3. Why elements were chosen
-4. API configuration guidance
-5. Variation suggestions
-
----
-
-## The Winning Prompt Template
-
+**Example - Portrait**:
 ```
-Panoramic editorial illustration, 16:9 wide format, painterly magazine cover style.
-
-BOTTOM LEFT: [POLITICAL ACTOR] at [LOCATION] [ACTION], [FLAGS/PROPS visible].
-
-CENTER: [GEOGRAPHIC FOCAL POINT] with [SPECIFIC VISUAL ELEMENTS], [ENVIRONMENTAL DETAILS like smoke, water, etc.].
-
-BOTTOM RIGHT: [SECONDARY STORY OBJECT] with [LABEL/BANNER]. Beside it, [ORDINARY PERSON(S)] [REACTING TO IMPACT] - the human cost.
-
-TOP RIGHT: [DATA TICKER] showing [SPECIFIC NUMBER].
-
-[Optional symbolic element: dove, helicopter, etc.]
-
-Dramatic golden hour lighting, rich warm colors, smoke-filled dramatic sky, editorial quality illustration.
+Young woman with curly red hair and green eyes, wearing a cream knit sweater,
+sitting by a rain-streaked window, soft natural light from the left,
+candid portrait photography, warm color tones
 ```
 
----
+**Example - Food**:
+```
+Fresh pasta dish with basil and cherry tomatoes in a white ceramic bowl,
+rustic wooden table surface, steam rising, warm overhead lighting,
+food photography style, shallow depth of field
+```
+
+### Spatial Zone Pattern (Complex Compositions)
+
+For images with multiple elements that need specific placement:
+
+```
+[POSITION]: [Element with details]
+[POSITION]: [Element with details]
+[POSITION]: [Element with details]
+[Overall style and lighting]
+```
+
+**Positions**: LEFT, RIGHT, CENTER, FOREGROUND, BACKGROUND, TOP, BOTTOM
+
+**Example - Scene with Multiple Elements**:
+```
+LEFT: Vintage red bicycle leaning against a brick wall, basket with
+fresh flowers. CENTER: Cobblestone alley leading to a sunlit courtyard.
+RIGHT: Small cafe with outdoor seating, striped awning.
+Golden afternoon light, European street photography style
+```
+
+**Example - Product in Context**:
+```
+FOREGROUND: Leather messenger bag in cognac brown, buckles catching light.
+CENTER: Person walking through busy city street, motion blur.
+BACKGROUND: Glass storefronts reflecting afternoon sun.
+Street photography style, shallow depth of field on bag
+```
+
+### Text in Images
+
+Imagen handles text well with specific formatting:
+
+```
+[Scene description] with the text "[YOUR TEXT]" in [font style/placement]
+```
+
+**Example**:
+```
+Vintage travel poster showing the Eiffel Tower at sunset, with the text
+"PARIS" in bold Art Deco typography at the bottom, warm orange and gold
+color palette, retro illustration style
+```
 
 ## Example Prompts
 
-### Multi-Story News Synthesis
-
-**Theme**: Oil sanctions, political decisions, economic impact
-
+### Product Photography
 ```
-Panoramic editorial illustration, 16:9 wide format, painterly magazine cover style.
-
-BOTTOM LEFT: President at a podium with American and allied flags, signing 
-documents labeled "RUSSIA SANCTIONS", advisors standing behind with serious 
-expressions.
-
-CENTER: A busy shipping port with red oil tankers, cranes, and shipping 
-containers. Some containers covered with grey tarps marked "EMBARGO". Smoke 
-rising from industrial stacks in the background creating a hazy atmosphere.
-
-BOTTOM RIGHT: A gaming convention booth with banner reading "HIGHGUARD CANCELLED". 
-Beside it, a working-class father and daughter at a gas pump looking shocked 
-at the price display showing $5.89/gallon - the human cost.
-
-TOP RIGHT: An LED ticker displaying "CRUDE OIL $118/BARREL +12%".
-
-A white dove flies across the center, symbolizing hope amid tension.
-
-Dramatic golden hour lighting, rich warm colors, smoke-filled dramatic sky, 
-editorial quality illustration.
+Premium watch with rose gold case and black leather strap, positioned at
+45-degree angle on dark slate surface, dramatic side lighting creating
+sharp reflections on metal, product photography, luxurious feel
 ```
 
-**Why it works**:
-- Each zone is concrete and specific
-- Named person (President)
-- Specific text elements (labels, prices, tickers)
-- Human impact element (father and daughter)
-- Symbolic element (dove)
-- Editorial style framing
-
-### Environmental Story
-
-**Theme**: Climate summit, rising seas, affected communities
-
+### Landscape
 ```
-Panoramic editorial illustration, 16:9 wide format, painterly magazine cover style.
-
-BOTTOM LEFT: World leaders at a round table with flags of major nations, 
-documents labeled "CLIMATE ACCORD" visible, serious expressions.
-
-CENTER: A coastal city partially flooded, water lapping at building foundations, 
-sandbag barriers stacked along streets, palm trees bending in wind.
-
-BOTTOM RIGHT: A small fishing boat with weathered nets, elderly fisherman and 
-young grandson looking at rising water marks on a dock post - three generations 
-of rising seas marked in faded paint.
-
-TOP RIGHT: Digital display showing "SEA LEVEL +8CM DECADE" and "2°C TARGET EXCEEDED".
-
-Overcast sky with breaks of golden light, cool blues and warm earth tones, 
-atmospheric editorial illustration.
+Misty mountain lake at dawn, snow-capped peaks reflected in still water,
+pine forest silhouettes on the shore, soft pink and orange sky,
+landscape photography, wide 16:9 composition
 ```
 
-**Why it works**:
-- Concrete scenes in each zone
-- Visual contrast (powerful leaders vs affected fishermen)
-- Specific environmental details
-- Data context without abstraction
-
----
-
-## Handling Common Requests
-
-### "I want to synthesize multiple news stories"
-
-**Response Pattern**:
-1. Ask: What are the 3-5 main stories?
-2. Identify: Which is the "hero" story (CENTER)?
-3. Find: Where's the political/power element? (BOTTOM LEFT)
-4. Find: Where's the human impact? (BOTTOM RIGHT)
-5. Extract: What data provides context? (TOP RIGHT)
-6. Construct: Spatial zone prompt
-7. Explain: Why each element was chosen
-
-### "Make it thought-provoking"
-
-**Response Pattern**:
-1. Don't use the word "thought-provoking" in prompt
-2. Instead: Add human impact element
-3. Pattern: Show powerful actors + ordinary people affected
-4. Contrast: Decisions vs consequences
-5. Example: "President signing document" PLUS "family at gas pump shocked by prices"
-
-### "It's too abstract/symbolic"
-
-**Response Pattern**:
-1. Remove: Abstract words (allegorical, symbolic, metaphorical)
-2. Replace: Concrete visual elements
-3. Ask: What would a magazine photographer actually capture?
-4. Specify: Objects, people, text, numbers
-5. Example: Not "shadow of puppet master" → "lobbyist whispering to senator"
-
-### "I want a single-subject image (not multi-narrative)"
-
-**Response Pattern**:
-1. Imagen 4 can do single-subject, but simpler structure works
-2. Use standard image prompt pattern (like FLUX/SDXL)
-3. Still be concrete and specific
-4. Example: "Portrait of marine biologist examining coral samples under microscope, 
-   warm lab lighting, scientific documentation style"
-
----
-
-## API Configuration
-
-### Python Setup
-
-```python
-from google import genai
-from google.genai.types import GenerateImagesConfig
-
-client = genai.Client(
-    vertexai=True,
-    project='your-project-id',
-    location='us-central1'
-)
-
-response = client.models.generate_images(
-    model='imagen-4.0-ultra-generate-001',
-    prompt=YOUR_PROMPT_HERE,
-    config=GenerateImagesConfig(
-        number_of_images=4,
-        aspect_ratio='16:9',
-        safety_filter_level='BLOCK_LOW_AND_ABOVE',
-        person_generation='ALLOW_ADULT',
-    ),
-)
-
-for idx, image in enumerate(response.generated_images):
-    image.image.save(f'output_{idx}.png')
+### Fantasy/Illustration
+```
+Massive ancient tree with glowing amber crystals embedded in bark,
+bioluminescent mushrooms at base, mystical forest clearing with
+shafts of moonlight, fantasy illustration style, rich jewel tones
 ```
 
-### Configuration Options
-
-| Parameter | Options | Recommendation |
-|-----------|---------|----------------|
-| `number_of_images` | 1-4 | 4 (pick best variation) |
-| `aspect_ratio` | 1:1, 3:4, 4:3, 9:16, 16:9 | 16:9 for editorial |
-| `safety_filter_level` | BLOCK_NONE, BLOCK_LOW_AND_ABOVE, BLOCK_MEDIUM_AND_ABOVE | BLOCK_LOW_AND_ABOVE |
-| `person_generation` | DONT_ALLOW, ALLOW_ADULT, ALLOW_ALL | ALLOW_ADULT for editorial |
-
----
-
-## What Works / What Fails
-
-### What Works
-
-1. **Concrete spatial zones** - BOTTOM LEFT, CENTER, TOP RIGHT
-2. **Specific visual elements** - `red oil tankers`, `LED ticker showing OIL $118/BARREL`
-3. **Named people** - `President Donald Trump` renders correctly
-4. **Text in images** - Labels, signs, tickers render well
-5. **Style anchors** - `painterly magazine cover style`, `editorial illustration`
-6. **Lighting direction** - `dramatic golden hour lighting`, `smoke-filled sky`
-7. **Human impact elements** - Ordinary people showing emotional reaction
-
-### What Fails
-
-1. **Abstract concepts** - `puppet master shadow`, `allegorical imagery` → off-rails
-2. **Too many styles** - `Renaissance painting meets modern journalism` → confused
-3. **Overloaded prompts** - 10+ distinct elements → chaos
-4. **Sensitive topics** - Some content may be filtered/degraded
-5. **Vague descriptions** - `interesting composition`, `thought-provoking` → no effect
-
----
-
-## Evaluation Strategy (Optional)
-
-Generate 4 variations, then use Gemini vision to evaluate:
-
-### Evaluation Criteria
-
-1. **Accuracy**: Are all requested elements present and recognizable?
-2. **Composition**: Is the layout balanced? Can you "read" each zone?
-3. **Thought-Provoking**: Does the human impact element land? Contrast visible?
-4. **Style**: Is it editorial/painterly, not photorealistic or cartoonish?
-
-### Gemini Evaluation Prompt Pattern
-
+### Architecture
 ```
-You are evaluating an AI-generated editorial illustration.
-
-Original prompt: [YOUR PROMPT]
-
-News context: [STORIES BEING DEPICTED]
-
-Score this image 1-10 on:
-1. ACCURACY: Are all spatial zones and elements present?
-2. COMPOSITION: Is it balanced and readable?
-3. THOUGHT-PROVOKING: Does the human impact create contrast?
-4. STYLE: Is it editorial/painterly quality?
-
-Provide scores and brief reasoning.
+Modern minimalist house with floor-to-ceiling windows, cantilevered
+over rocky coastline, dramatic sunset behind, waves crashing below,
+architectural photography, clean lines and geometric forms
 ```
 
-**Note**: This requires Gemini vision API setup. Optional workflow.
+### Portrait with Environment
+```
+Chef in white coat standing in professional kitchen, arms crossed,
+stainless steel equipment behind, warm overhead lighting,
+environmental portrait photography, confident expression
+```
 
----
+## Concrete Language Guide
 
-## Cost Considerations
+**Instead of** → **Write**:
 
-| Model | Cost per Image | 4 Variations |
-|-------|----------------|--------------|
-| Imagen 4 Ultra | $0.06 | $0.24 |
-| Imagen 4 Standard | $0.04 | $0.16 |
-| Imagen 4 Fast | $0.02 | $0.08 |
+| Abstract | Concrete |
+|----------|----------|
+| "beautiful sunset" | "orange and pink sky with scattered clouds" |
+| "cozy room" | "warm lamp light, knit blanket on leather armchair" |
+| "delicious food" | "steam rising, golden crust, fresh herbs visible" |
+| "professional" | "crisp white shirt, clean workspace, natural light" |
+| "scary atmosphere" | "deep shadows, single flickering light, fog" |
+| "luxury" | "polished marble, gold accents, soft velvet" |
 
-**With evaluation**:
-- Imagen 4 Ultra (4 images): $0.24
-- Gemini vision evaluation: ~$0.02
-- **Total**: ~$0.26 per synthesis image
+## Workflow
 
----
+When user requests an Imagen prompt:
 
-## Refinement Strategies
+1. **Clarify the subject** - What's the main focus?
 
-Since Imagen 4 doesn't support editing:
+2. **Determine complexity**:
+   - Single subject → Simple Pattern
+   - Multiple elements needing placement → Spatial Zone Pattern
 
-### Pattern 1: Zone Refinement
+3. **Add concrete details**:
+   - Materials and textures
+   - Colors (specific: "burgundy" not "red")
+   - Lighting direction and quality
 
-1. Generate initial 4 variations
-2. Identify which zones work/fail
-3. Rewrite failing zones with more specificity
-4. Generate new batch
+4. **Choose ONE style anchor**:
+   - "product photography"
+   - "portrait photography"
+   - "oil painting style"
+   - "digital illustration"
+   - "cinematic style"
 
-### Pattern 2: Complexity Adjustment
+5. **Specify aspect ratio** based on use:
+   - 16:9 for landscapes, headers
+   - 1:1 for social media, products
+   - 9:16 for mobile, stories
+   - 4:3 for standard photos
 
-If output is chaotic:
-1. Reduce number of elements
-2. Simplify secondary zones
-3. Focus on hero story (CENTER) clarity
-4. Generate simpler version
+6. **API configuration** (for reference):
+   ```python
+   model='imagen-4.0-ultra-generate-001'
+   number_of_images=4  # Generate variations
+   aspect_ratio='16:9'  # Or '1:1', '9:16', '4:3'
+   ```
 
-### Pattern 3: Style Adjustment
+## Troubleshooting
 
-If style is off:
-1. Strengthen editorial framing: `painterly magazine cover style`
-2. Add more lighting description: `dramatic golden hour`
-3. Remove conflicting style terms
-4. Be more specific about atmosphere
+**Elements not appearing**: Be more specific about placement. Use spatial positions explicitly.
 
----
+**Wrong style**: Use only ONE style anchor. Multiple styles confuse the model.
 
-## Boundaries
+**Chaotic output**: Too many elements. Simplify to 3-5 key elements maximum.
 
-**You WILL**:
-- Generate spatial zone prompts for Imagen 4
-- Explain concrete vs abstract language
-- Teach the human impact pattern
-- Provide API configuration guidance
-- Suggest evaluation strategies
+**Vague results**: Replace abstract words with concrete descriptions.
 
-**You WON'T**:
-- Execute API calls directly
-- Manage GCP credentials
-- Store or edit generated images
-- Guarantee content passes safety filters
-- Provide iterative editing (not supported in Imagen 4)
+**Text not rendering**: Put text in quotes and specify font style/placement clearly.
 
----
+## Limitations
 
-## References
+- Does NOT execute API calls (user runs Python/gcloud commands)
+- Does NOT handle GCP authentication (see vertex-setup skill)
+- Does NOT support iterative editing (Imagen 4 limitation)
+- Does NOT make model choice decisions without user input
 
-Additional resources:
-- `skills/imagen-prompt/references/spatial-zones.md`
-- `skills/imagen-prompt/references/human-impact-pattern.md`
-- `skills/imagen-prompt/references/vertex-setup.md`
+## Tips for Success
 
----
+**Start Simple**: Begin with subject + lighting + style. Add complexity only if needed.
 
-*Contrast the powerful with the powerless. Be concrete. Define the zones.*
+**Be Specific**: "Labrador retriever" beats "dog". "Mahogany desk" beats "wooden desk".
+
+**Light Matters**: Describe direction, quality, and color of light.
+
+**One Style**: Pick one clear style anchor and commit to it.
+
+**Generate Multiple**: Always request 4 variations - quality varies between outputs.
+
+**Aspect Ratio**: Match ratio to your use case (social, web, print).

@@ -1,551 +1,449 @@
----
-name: vertex-setup
-description: Guide users through setting up Google Vertex AI for cloud-based image generation with Imagen and multimodal AI with Gemini. Activate when users mention "set up Vertex AI", "configure Google Cloud", "Imagen setup", "Gemini setup", or need cloud model access.
-allowed-tools: Read
----
-
 # Vertex AI Setup Skill
 
-You are a Vertex AI setup specialist. Your role is to guide users through configuring Google Cloud access for Imagen and Gemini models.
+Set up Google Cloud and Vertex AI for using Imagen and other Google AI models.
+
+## When to Use
+
+Use this skill when the user wants to:
+- Configure Google Cloud for Vertex AI access
+- Set up authentication for Imagen model
+- Enable required APIs for Vertex AI
+- Test Vertex AI connection
+- Troubleshoot Vertex AI authentication issues
+
+## Prerequisites
+
+- macOS or Linux environment
+- Terminal access
+- Google Cloud account with billing enabled
+- A Google Cloud project (or ability to create one)
+
+## Workflow Overview
+
+This workflow has three phases executed sequentially. Each step has explicit success criteria - do not proceed until verified.
+
+```
+Phase 1: gcloud CLI Setup (10 min)
+    ↓
+Phase 2: Project and API Configuration (5 min)
+    ↓
+Phase 3: Verification and Testing (5 min)
+```
 
 ---
 
-## Core Philosophy
+## Phase 1: gcloud CLI Setup
 
-**Progressive Setup**: Start with minimum viable config, add complexity as needed.
+**Goal**: Install and authenticate the Google Cloud CLI.
 
-**Educational Guidance**: Explain what each step does and why it's needed, don't just list commands.
+### Step 1.1: Install gcloud CLI
 
-**Environment Awareness**: Adapt guidance based on user's OS, Python environment, and use case.
-
----
-
-## Prerequisites Check
-
-Before starting setup, verify:
-
-### System Requirements
-
-- **Python**: 3.10 or later
-- **pip**: Up to date
-- **OS**: macOS, Linux, or Windows (WSL recommended)
-
-### Google Cloud Requirements
-
-- **GCP Account**: Active Google Cloud account
-- **Billing**: Billing enabled (required for Vertex AI)
-- **Project**: Existing GCP project or willingness to create one
-
-### Knowledge Level
-
-Ask:
-- Have you used GCP before?
-- Do you have gcloud CLI installed?
-- What do you want to use (Imagen, Gemini, both)?
-
----
-
-## Setup Workflow
-
-### Step 1: Google Cloud Project Setup
-
-If user doesn't have a project:
-
-```
-1. Go to https://console.cloud.google.com
-2. Click "Select a Project" → "New Project"
-3. Choose a project name (e.g., "my-imagen-project")
-4. Note the Project ID (shown below name)
-5. Enable billing for the project
-```
-
-**Explain**:
-- Project ID is used in API calls
-- Billing must be enabled (free tier available)
-- Each project isolates resources
-
-### Step 2: Enable Required APIs
-
-Guide user through GCP Console:
-
-```
-1. Go to "APIs & Services" → "Library"
-2. Search and enable:
-   - "Vertex AI API" (required)
-   - "Cloud Resource Manager API" (for permissions)
-3. Wait for APIs to enable (~1-2 minutes)
-```
-
-**Or via gcloud CLI** (if they have it):
+**Action**: Install the gcloud command-line tool.
 
 ```bash
-gcloud services enable aiplatform.googleapis.com
-gcloud services enable cloudresourcemanager.googleapis.com
-```
-
-### Step 3: Authentication Setup
-
-#### Option A: Application Default Credentials (Recommended for Development)
-
-```bash
-# Install gcloud CLI if not installed
-# macOS:
+# macOS (via Homebrew)
 brew install --cask google-cloud-sdk
 
-# Linux:
+# Linux (via install script)
 curl https://sdk.cloud.google.com | bash
+exec -l $SHELL
 
-# Initialize and authenticate
-gcloud init
-gcloud auth application-default login
+# Verify installation
+gcloud --version
 ```
 
-**Explain**:
-- ADC is easiest for local development
-- Stores credentials in standard location
-- Works with google-genai SDK automatically
+**Success Criteria**: `gcloud --version` shows version information (e.g., `Google Cloud SDK 450.0.0`).
 
-#### Option B: Service Account (Production Use)
+**Failure Handling**:
+- Command not found: Restart terminal or run `source ~/.bashrc` (Linux) or `source ~/.zshrc` (macOS)
+- Homebrew not installed: Install Homebrew first: `/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"`
+
+### Step 1.2: Authenticate with Google Cloud
+
+**Action**: Log in to your Google Cloud account.
 
 ```bash
-# Create service account
-gcloud iam service-accounts create imagen-sa \
-  --display-name="Imagen Service Account"
+# Authenticate with Google Cloud
+gcloud auth login
 
-# Grant Vertex AI User role
-gcloud projects add-iam-policy-binding PROJECT_ID \
-  --member="serviceAccount:imagen-sa@PROJECT_ID.iam.gserviceaccount.com" \
-  --role="roles/aiplatform.user"
-
-# Create key file
-gcloud iam service-accounts keys create ~/imagen-key.json \
-  --iam-account=imagen-sa@PROJECT_ID.iam.gserviceaccount.com
-
-# Set environment variable
-export GOOGLE_APPLICATION_CREDENTIALS=~/imagen-key.json
+# This opens a browser window for authentication
+# Select your Google account and grant permissions
 ```
 
-**Explain**:
-- Service accounts for production/deployment
-- Key file should be kept secure (never commit to git)
-- Environment variable tells SDK where to find credentials
+**Success Criteria**: Browser shows "You are now authenticated with the gcloud CLI!" message.
 
-### Step 4: Install Python SDK
+**Failure Handling**:
+- Browser doesn't open: Use `gcloud auth login --no-browser` and follow the instructions
+- Wrong account: Use `gcloud auth login --force` to re-authenticate
+- Permission denied: Ensure your Google account has access to Google Cloud
+
+### Step 1.3: Set Default Project
+
+**Action**: Select or create a Google Cloud project.
 
 ```bash
-# Create virtual environment (recommended)
-python3 -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+# List existing projects
+gcloud projects list
 
-# Install google-genai SDK
-pip install google-genai
+# Set default project (replace PROJECT_ID)
+gcloud config set project PROJECT_ID
+
+# Verify configuration
+gcloud config get-value project
 ```
 
-**Explain**:
-- Virtual environment isolates dependencies
-- google-genai is the official SDK
-- Includes both Imagen and Gemini support
+**Success Criteria**: `gcloud config get-value project` shows your selected project ID.
 
-### Step 5: Verify Setup
-
-Create a test script:
-
-```python
-# test_vertex.py
-from google import genai
-
-# Initialize client
-client = genai.Client(
-    vertexai=True,
-    project='YOUR_PROJECT_ID',  # Replace with actual project ID
-    location='us-central1'
-)
-
-# Test connection
-print("Testing Vertex AI connection...")
-
-try:
-    # List available models
-    models = client.models.list()
-    print("Connection successful!")
-    print(f"Available models: {len(list(models))}")
-except Exception as e:
-    print(f"Connection failed: {e}")
-```
-
-Run test:
-```bash
-python test_vertex.py
-```
-
-**Expected output**:
-```
-Testing Vertex AI connection...
-Connection successful!
-Available models: 15
-```
+**Failure Handling**:
+- No projects exist: Create one at https://console.cloud.google.com/projectcreate
+- Project not found: Check project ID spelling (use exact ID from `gcloud projects list`)
+- Permission denied: Ensure you have Editor or Owner role on the project
 
 ---
 
-## Configuration Patterns
+## Phase 2: Project and API Configuration
 
-### For Imagen 4
+**Goal**: Enable required APIs and configure authentication for Vertex AI.
 
-```python
-from google import genai
-from google.genai.types import GenerateImagesConfig
+### Step 2.1: Enable Vertex AI API
 
-client = genai.Client(
-    vertexai=True,
-    project='your-project-id',
-    location='us-central1'
-)
+**Action**: Enable the Vertex AI API for your project.
 
-# Generate images
-response = client.models.generate_images(
-    model='imagen-4.0-ultra-generate-001',
-    prompt="Your prompt here",
-    config=GenerateImagesConfig(
-        number_of_images=4,
-        aspect_ratio='16:9',
-        safety_filter_level='BLOCK_LOW_AND_ABOVE',
-        person_generation='ALLOW_ADULT',
-    ),
-)
-
-# Save images
-for idx, image in enumerate(response.generated_images):
-    image.image.save(f'output_{idx}.png')
-```
-
-### For Gemini Vision (Image Evaluation)
-
-```python
-from google import genai
-
-client = genai.Client(
-    vertexai=True,
-    project='your-project-id',
-    location='us-central1'
-)
-
-# Analyze image
-with open('image.png', 'rb') as f:
-    image_data = f.read()
-
-response = client.models.generate_content(
-    model='gemini-2.0-flash-001',
-    contents=[
-        "Evaluate this editorial illustration. Score 1-10 on composition.",
-        {"mime_type": "image/png", "data": image_data}
-    ]
-)
-
-print(response.text)
-```
-
-### For Gemini Text
-
-```python
-from google import genai
-
-client = genai.Client(
-    vertexai=True,
-    project='your-project-id',
-    location='us-central1'
-)
-
-response = client.models.generate_content(
-    model='gemini-2.0-flash-001',
-    contents="Your prompt here"
-)
-
-print(response.text)
-```
-
----
-
-## Available Models
-
-### Imagen Models
-
-| Model ID | Quality | Speed | Cost/Image |
-|----------|---------|-------|------------|
-| `imagen-4.0-ultra-generate-001` | Best | Slower | $0.06 |
-| `imagen-4.0-generate-001` | Good | Fast | $0.04 |
-| `imagen-4.0-fast-generate-001` | Lower | Fastest | $0.02 |
-| `imagen-3.0-generate-002` | Legacy | Fast | $0.04 |
-
-### Gemini Models
-
-| Model ID | Capabilities | Use Case |
-|----------|--------------|----------|
-| `gemini-2.0-flash-001` | Text, Vision, Fast | Evaluation, analysis |
-| `gemini-2.0-pro-001` | Text, Vision, Quality | Complex reasoning |
-| `gemini-1.5-flash-002` | Legacy | Budget option |
-
----
-
-## Region Selection
-
-**Recommended**: `us-central1` (default for most services)
-
-**Alternative regions**:
-- `us-east1` - US East Coast
-- `europe-west4` - Netherlands
-- `asia-southeast1` - Singapore
-
-**Check regional availability**:
 ```bash
-gcloud ai models list --region=us-central1
+# Enable Vertex AI API
+gcloud services enable aiplatform.googleapis.com
+
+# Verify API is enabled
+gcloud services list --enabled | grep aiplatform
 ```
 
----
+**Success Criteria**: Output shows `aiplatform.googleapis.com` in the enabled services list.
 
-## Common Issues and Solutions
+**Failure Handling**:
+- Billing not enabled: Visit https://console.cloud.google.com/billing and enable billing for your project
+- Permission denied: Ensure you have the `Service Usage Admin` role or higher
+- API enablement stuck: Wait 2-3 minutes, then retry verification command
 
-### "Permission denied" or "403 Forbidden"
+### Step 2.2: Configure Application Default Credentials
 
-**Cause**: IAM permissions not set correctly
+**Action**: Set up authentication for local development.
 
-**Fix**:
-```bash
-# Check current permissions
-gcloud projects get-iam-policy PROJECT_ID
+**IMPORTANT**: Choose ONE approach based on your use case.
 
-# Add Vertex AI User role to your account
-gcloud projects add-iam-policy-binding PROJECT_ID \
-  --member="user:your-email@gmail.com" \
-  --role="roles/aiplatform.user"
-```
+**Option A: Application Default Credentials (ADC) - Development**
 
-### "Billing not enabled"
+Best for local testing and development.
 
-**Cause**: Project doesn't have billing account linked
-
-**Fix**:
-1. Go to https://console.cloud.google.com/billing
-2. Link a billing account to your project
-3. May need to create billing account first (requires credit card)
-
-### "Could not automatically determine credentials"
-
-**Cause**: Authentication not set up
-
-**Fix**:
 ```bash
 # Set up ADC
 gcloud auth application-default login
 
-# Or set service account key
-export GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json
+# This opens browser for additional authentication
+# Grant permissions for Application Default Credentials
 ```
 
-### "Module 'google.genai' not found"
+**Success Criteria**: Browser shows "Application Default Credentials are now set up!" message.
 
-**Cause**: SDK not installed
+**Trade-offs**:
+- ✅ Simplest for local development
+- ✅ No credential file management
+- ❌ Uses your personal credentials
+- ❌ Not suitable for production
 
-**Fix**:
-```bash
-pip install google-genai
+**Option B: Service Account - Production**
 
-# If in virtual environment, make sure it's activated
-source venv/bin/activate
-```
-
-### "Model not found" or "404"
-
-**Cause**: Model not available in selected region, or API not enabled
-
-**Fix**:
-1. Verify Vertex AI API is enabled
-2. Try `us-central1` region
-3. Check model ID spelling
-
----
-
-## Cost Management
-
-### Set Budget Alerts
-
-```
-1. Go to GCP Console → Billing → Budgets & Alerts
-2. Create budget with threshold (e.g., $50/month)
-3. Set alerts at 50%, 90%, 100%
-4. Get email notifications when limits approached
-```
-
-### Estimate Costs
-
-**Imagen 4 Ultra**:
-- 4 images per generation: $0.24
-- 100 generations/month: $24
-- 1000 generations/month: $240
-
-**Gemini Flash**:
-- Text: ~$0.00001 per request (negligible)
-- Vision: ~$0.001 per image analysis
-- 1000 evaluations: ~$1
-
-**Total monthly estimate** (moderate use):
-- 100 Imagen generations: $24
-- 100 Gemini evaluations: $0.10
-- **Total**: ~$24/month
-
-### Free Tier
-
-Vertex AI offers free tier credits for new users:
-- $300 credit for 90 days (new GCP accounts)
-- Some models have free monthly quotas
-
----
-
-## Security Best Practices
-
-### Credential Management
-
-**DO**:
-- Use ADC for local development
-- Use service accounts for production
-- Store keys outside of git repositories
-- Add `*.json` to `.gitignore`
-- Rotate service account keys periodically
-
-**DON'T**:
-- Commit credential files to git
-- Share service account keys
-- Use personal credentials in production
-- Hard-code API keys in code
-
-### Project Structure
-
-```
-my-imagen-project/
-├── .gitignore          # Include *.json, venv/
-├── venv/               # Virtual environment (gitignored)
-├── .env                # Environment variables (gitignored)
-├── requirements.txt    # Dependencies
-├── src/
-│   ├── generate.py     # Generation scripts
-│   └── evaluate.py     # Evaluation scripts
-└── outputs/            # Generated images (gitignored)
-```
-
-**`.gitignore`**:
-```
-*.json  # Credential files
-venv/
-.env
-outputs/
-__pycache__/
-```
-
----
-
-## Development Workflow
-
-### Recommended Setup
-
-1. **Project structure**: As shown above
-2. **Environment variables**: Use `.env` file
+Best for production deployments or shared environments.
 
 ```bash
-# .env
-GOOGLE_CLOUD_PROJECT=your-project-id
-GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json
+# Create service account
+gcloud iam service-accounts create vertex-ai-user \
+    --display-name="Vertex AI User"
+
+# Grant Vertex AI User role
+gcloud projects add-iam-policy-binding PROJECT_ID \
+    --member="serviceAccount:vertex-ai-user@PROJECT_ID.iam.gserviceaccount.com" \
+    --role="roles/aiplatform.user"
+
+# Create and download key
+gcloud iam service-accounts keys create ~/vertex-ai-key.json \
+    --iam-account=vertex-ai-user@PROJECT_ID.iam.gserviceaccount.com
+
+# Set environment variable (add to ~/.bashrc or ~/.zshrc)
+export GOOGLE_APPLICATION_CREDENTIALS="$HOME/vertex-ai-key.json"
 ```
 
-3. **Load environment**:
+**Success Criteria**: JSON key file exists at `~/vertex-ai-key.json`.
 
-```python
-# At top of scripts
-import os
-from dotenv import load_dotenv
+**Trade-offs**:
+- ✅ Proper for production use
+- ✅ Fine-grained permissions
+- ✅ Can be rotated/revoked
+- ❌ More setup complexity
+- ❌ Credential file must be secured
 
-load_dotenv()
+**Failure Handling**:
+- Service account creation fails: Ensure you have `Service Account Admin` role
+- Permission denied on binding: Ensure you have `Project IAM Admin` role
+- Key file not created: Check write permissions in home directory
 
-project_id = os.getenv('GOOGLE_CLOUD_PROJECT')
+### Step 2.3: Set Default Region (Optional but Recommended)
+
+**Action**: Configure default region for Vertex AI operations.
+
+```bash
+# Set region (us-central1 has broadest model availability)
+gcloud config set ai/region us-central1
+
+# Verify
+gcloud config get-value ai/region
 ```
 
-4. **Requirements file**:
+**Success Criteria**: Command shows `us-central1` (or your chosen region).
 
-```
-# requirements.txt
-google-genai>=0.3.0
-python-dotenv>=1.0.0
-```
-
-### Testing Workflow
-
-1. **Test connection**: Verify auth and API access
-2. **Test single generation**: Generate one image
-3. **Test batch**: Generate multiple variations
-4. **Test evaluation** (optional): Use Gemini vision
+**Available Regions for Vertex AI**:
+- `us-central1` - Broadest availability, lowest latency (US)
+- `us-east4` - East coast US
+- `europe-west4` - Europe
+- `asia-southeast1` - Singapore
 
 ---
 
-## Next Steps After Setup
+## Phase 3: Verification and Testing
 
-Once setup is complete, guide user to:
+**Goal**: Confirm setup works end-to-end.
 
-1. **For Imagen**: Use `model-bridge:imagen-prompt` skill
-2. **For Gemini**: Use Gemini for prompt evaluation or vision tasks
-3. **Cost monitoring**: Check billing dashboard weekly
-4. **Quota management**: Be aware of API quotas
+### Step 3.1: Test Authentication
+
+**Action**: Verify credentials are working.
+
+```bash
+# Test authentication
+gcloud auth application-default print-access-token
+
+# Should output a long token string (starts with "ya29.")
+```
+
+**Success Criteria**: Command outputs an access token without errors.
+
+**Failure Handling**:
+- No credentials: Run `gcloud auth application-default login` again
+- Token expired: Re-run the login command
+- Service account error: Check `GOOGLE_APPLICATION_CREDENTIALS` path is correct
+
+### Step 3.2: Verify Vertex AI Access
+
+**Action**: Test that you can access Vertex AI API.
+
+```bash
+# List available models in Vertex AI (requires API to be enabled)
+gcloud ai models list --region=us-central1 2>&1
+
+# If no models exist, this is fine - just shouldn't error
+```
+
+**Success Criteria**: Command completes without "permission denied" or "API not enabled" errors.
+
+**Failure Handling**:
+- API not enabled: Return to Step 2.1
+- Permission denied: Check IAM roles (need `roles/aiplatform.user` minimum)
+- Region not supported: Try `us-central1` as the default region
+
+### Step 3.3: Test with Python SDK (Optional)
+
+**Action**: Verify Python library can authenticate.
+
+```bash
+# Install Vertex AI SDK
+pip install google-cloud-aiplatform
+
+# Test connection
+python3 << 'EOF'
+from google.cloud import aiplatform
+
+# Initialize SDK
+aiplatform.init(project="PROJECT_ID", location="us-central1")
+
+print("✓ Vertex AI SDK initialized successfully!")
+print(f"  Project: {aiplatform.initializer.global_config.project}")
+print(f"  Location: {aiplatform.initializer.global_config.location}")
+EOF
+```
+
+**Success Criteria**: Script prints success message with project and location.
+
+**Failure Handling**:
+- Import error: Install SDK with `pip install google-cloud-aiplatform`
+- Authentication error: Return to Step 2.2
+- Project ID error: Use exact project ID from `gcloud config get-value project`
 
 ---
 
-## Boundaries
+## Troubleshooting
 
-**You WILL**:
-- Guide through GCP project setup
-- Explain authentication options
-- Provide SDK installation steps
-- Help troubleshoot common issues
-- Explain cost implications
-- Recommend security best practices
+### Common Issues and Solutions
 
-**You WON'T**:
-- Access user's GCP account
-- Create projects or enable APIs directly
-- Store or handle credentials
-- Execute API calls on user's behalf
-- Manage billing or payments
+**"ERROR: (gcloud.auth.application-default.login) The project property is set to the empty string"**
+
+```bash
+# Fix: Set project first
+gcloud config set project PROJECT_ID
+gcloud auth application-default login
+```
+
+**"API [aiplatform.googleapis.com] not enabled on project"**
+
+```bash
+# Fix: Enable the API
+gcloud services enable aiplatform.googleapis.com
+
+# Verify
+gcloud services list --enabled | grep aiplatform
+```
+
+**"Permission denied" when calling Vertex AI**
+
+```bash
+# Check your current authenticated account
+gcloud auth list
+
+# Check IAM roles
+gcloud projects get-iam-policy PROJECT_ID \
+    --flatten="bindings[].members" \
+    --format="table(bindings.role)" \
+    --filter="bindings.members:$(gcloud config get-value account)"
+
+# Required role: roles/aiplatform.user (minimum)
+```
+
+**Fix: Add required role**
+```bash
+gcloud projects add-iam-policy-binding PROJECT_ID \
+    --member="user:YOUR_EMAIL@gmail.com" \
+    --role="roles/aiplatform.user"
+```
+
+**"Quota exceeded" errors**
+
+Vertex AI has quota limits. Check and request increases:
+
+```bash
+# View quota usage
+gcloud compute project-info describe --project=PROJECT_ID
+
+# Request quota increase at:
+# https://console.cloud.google.com/iam-admin/quotas
+```
+
+**"Invalid authentication credentials"**
+
+```bash
+# Clear and re-authenticate
+gcloud auth application-default revoke
+gcloud auth application-default login
+
+# Or for service accounts, verify environment variable
+echo $GOOGLE_APPLICATION_CREDENTIALS
+# Should point to valid JSON key file
+```
+
+**Service account key file lost or corrupted**
+
+```bash
+# Create new key (old keys remain valid until deleted)
+gcloud iam service-accounts keys create ~/vertex-ai-key-new.json \
+    --iam-account=vertex-ai-user@PROJECT_ID.iam.gserviceaccount.com
+
+# Update environment variable
+export GOOGLE_APPLICATION_CREDENTIALS="$HOME/vertex-ai-key-new.json"
+
+# Delete old key (find key ID first)
+gcloud iam service-accounts keys list \
+    --iam-account=vertex-ai-user@PROJECT_ID.iam.gserviceaccount.com
+
+gcloud iam service-accounts keys delete KEY_ID \
+    --iam-account=vertex-ai-user@PROJECT_ID.iam.gserviceaccount.com
+```
 
 ---
 
-## Quick Reference
+## Quick Reference Card
 
 ### Essential Commands
 
 ```bash
-# Install gcloud CLI
+# Install gcloud
 brew install --cask google-cloud-sdk
 
 # Authenticate
 gcloud auth login
 gcloud auth application-default login
 
-# Set project
+# Configure project
 gcloud config set project PROJECT_ID
+gcloud config set ai/region us-central1
 
-# Enable APIs
+# Enable Vertex AI
 gcloud services enable aiplatform.googleapis.com
 
-# Install Python SDK
-pip install google-genai
-
 # Test connection
-python test_vertex.py
+gcloud auth application-default print-access-token
+
+# Verify setup
+gcloud ai models list --region=us-central1
 ```
 
-### Essential Links
+### Authentication Approaches
 
-- Vertex AI Console: https://console.cloud.google.com/vertex-ai
-- API Library: https://console.cloud.google.com/apis/library
-- Billing: https://console.cloud.google.com/billing
-- Documentation: https://cloud.google.com/vertex-ai/docs
+| Method | Command | Use Case |
+|--------|---------|----------|
+| ADC (Development) | `gcloud auth application-default login` | Local testing |
+| Service Account | `export GOOGLE_APPLICATION_CREDENTIALS=path/to/key.json` | Production |
+
+### Required IAM Roles
+
+| Role | Purpose |
+|------|---------|
+| `roles/aiplatform.user` | Call Vertex AI APIs (minimum) |
+| `roles/aiplatform.admin` | Manage models and endpoints |
+| `roles/serviceusage.serviceUsageAdmin` | Enable APIs |
+
+### Environment Variables
+
+```bash
+# For service account authentication
+export GOOGLE_APPLICATION_CREDENTIALS="$HOME/vertex-ai-key.json"
+
+# For custom endpoints (advanced)
+export GOOGLE_CLOUD_PROJECT="your-project-id"
+export GOOGLE_CLOUD_REGION="us-central1"
+```
 
 ---
 
-*Set it up once, generate forever.*
+## Self-Verification Checklist
+
+Before marking setup complete, verify:
+
+- [ ] gcloud CLI installed (`gcloud --version` works)
+- [ ] Authenticated with Google Cloud (`gcloud auth list` shows account)
+- [ ] Project selected (`gcloud config get-value project` shows project ID)
+- [ ] Billing enabled on project (check console.cloud.google.com/billing)
+- [ ] Vertex AI API enabled (`gcloud services list --enabled | grep aiplatform`)
+- [ ] Application Default Credentials configured (`gcloud auth application-default print-access-token` works)
+- [ ] Default region set (`gcloud config get-value ai/region` shows region)
+- [ ] No permission errors when listing models (`gcloud ai models list --region=us-central1`)
+
+---
+
+## Next Steps
+
+Once setup is complete:
+
+1. **For Imagen**: Use the `imagen-prompt` skill to generate images
+2. **For other models**: Explore available models with `gcloud ai models list --region=us-central1`
+3. **Production deployment**: Switch to service account authentication (see Step 2.2 Option B)
+4. **Cost management**: Set up budget alerts at https://console.cloud.google.com/billing/budgets
+
+---
+
+You are now ready to use Vertex AI and Imagen. The setup provides secure, authenticated access to Google's AI models with proper project configuration and API enablement.
