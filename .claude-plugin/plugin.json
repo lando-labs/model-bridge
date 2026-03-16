@@ -1,0 +1,25 @@
+{
+  "name": "model-bridge",
+  "description": "Expert-in-the-middle prompting assistance for AI media generation models (FLUX, SDXL, LTX Video, Imagen, Gemini)",
+  "version": "1.0.0",
+  "author": {
+    "name": "Lando Labs",
+    "email": "hello@lando.fyi"
+  },
+  "homepage": "https://lando.fyi",
+  "repository": "https://github.com/lando-labs/claude-plugins",
+  "license": "MIT",
+  "keywords": [
+    "ai",
+    "image-generation",
+    "video-generation",
+    "flux",
+    "sdxl",
+    "stable-diffusion",
+    "imagen",
+    "gemini",
+    "prompt-engineering",
+    "vertex-ai",
+    "mlx"
+  ]
+}
